@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Initialize the project's environment and storage inventory."""
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+from skp.bootstrap import ensure_python311  # noqa: E402
+
+try:
+    ensure_python311()
+except (ValueError, OSError) as error:
+    sys.exit(f"skp-init: {error}")
+from skp.initialize import main  # noqa: E402
+
+if __name__ == "__main__":
+    main()

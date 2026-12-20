@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Load storage settings before starting a tool; requires only system Python 3."""
+
+import json
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+from skp.bootstrap import (  # noqa: E402
+    TOOL_DIRECTORIES,
+    configure_storage_environment,
+    project_root,
+    ensure_python311,
+)
+
+
+def main():
+    try:
+        if (
+            (project_root() / ".state/storage.json").exists()
+            or (project_root() / ".state/initialization.json").exists()
+            or sys.argv[1:] == ["--check"]
+        ):
+            ensure_python311()
+        if sys.argv[1:] == ["--check"]:
+            from skp.initialize import verify_inventory
+
+            verify_inventory(deep=True)
+            print("Storage inventory verified.")
+            return
+        # Pre-initialization diagnostics remain available. Existing projects keep
+        # working, but initialized projects must match their saved inventory.
+        if sys.argv[1:] != ["--show-paths"] and any(
+            (project_root() / name).exists()
+            for name in (".state/storage.json", ".state/initialization.json")
+        ):
+            from skp.initialize import verify_inventory
+
+            verify_inventory(required=False)
+        paths = configure_storage_environment()
+        if sys.argv[1:] == ["--show-paths"]:
+            report = {"SKP_PROJECT_ROOT": str(project_root()), **paths}
+            report.update(
+                {
+                    key: "<tool default: unset>"
+                    for key in TOOL_DIRECTORIES
+                    if key not in paths
+                }
+            )
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return
+        if len(sys.argv) < 2:
+            raise ValueError(
+                "Usage: ./skp-env --show-paths | --check | COMMAND [ARGS...]"
+            )
+        os.chdir(project_root())
+        os.execvpe(sys.argv[1], sys.argv[1:], os.environ)
+    except (ValueError, OSError) as error:
+        print(f"skp-env: {error}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

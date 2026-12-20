@@ -1,0 +1,10 @@
+[project]
+name = "totalclassifier"
+version = "2.0.0"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6","timm==1.0.27","huggingface-hub>=0.25","safetensors>=0.4","numpy>=1.26","opencv-python-headless>=4.9","nibabel>=5.3"]
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

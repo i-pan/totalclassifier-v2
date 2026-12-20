@@ -1,0 +1,4 @@
+from .tc_mobile import mobile
+from .b02 import cfg as backbone_config
+
+cfg = mobile(backbone_config.backbone, 192)
